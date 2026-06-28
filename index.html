@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Umidjon — Workout Reja</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap');
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #161a22;
+      --card: #1e2330;
+      --border: #2a3045;
+      --accent: #4ade80;
+      --accent2: #22d3ee;
+      --text: #e8eaf2;
+      --muted: #6b7594;
+      --rest: #f59e0b;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 2rem 2rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #0d0f14;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .days-nav {
+      display: flex;
+      gap: 0.5rem;
+      padding: 1.2rem 2rem;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+
+    .days-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .day-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .day-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d0f14;
+      font-weight: 700;
+    }
+
+    .day-btn.rest-day.active {
+      background: var(--rest);
+      border-color: var(--rest);
+    }
+
+    .day-btn.rest-day:hover {
+      border-color: var(--rest);
+      color: var(--rest);
+    }
+
+    .main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .day-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .day-header h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .day-header .tag {
+      display: inline-block;
+      margin-top: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid rgba(74, 222, 128, 0.2);
+      border-radius: 4px;
+      padding: 2px 8px;
+    }
+
+    .day-header .tag.rest {
+      color: var(--rest);
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.2);
+    }
+
+    .exercises-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .exercise-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.2rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .exercise-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--accent);
+      border-radius: 3px 0 0 3px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .exercise-card:hover {
+      border-color: rgba(74, 222, 128, 0.35);
+      background: #222840;
+      transform: translateX(3px);
+    }
+
+    .exercise-card:hover::before {
+      opacity: 1;
+    }
+
+    .exercise-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: rgba(74, 222, 128, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .exercise-info {
+      flex: 1;
+    }
+
+    .exercise-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .exercise-sets {
+      font-size: 0.8rem;
+      color: var(--accent2);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .tap-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 520px;
+      overflow: hidden;
+      transform: scale(0.92) translateY(20px);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-overlay.open .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-media {
+      background: #0a0c10;
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-media iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .modal-media .media-placeholder {
+      text-align: center;
+    }
+
+    .media-placeholder .big-emoji {
+      font-size: 4rem;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .media-placeholder p {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+    }
+
+    .modal-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.3rem;
+    }
+
+    .modal-sets {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 1.2rem;
+    }
+
+    .muscles-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .muscles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .muscle-tag {
+      font-size: 0.75rem;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.2);
+      color: var(--accent2);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-weight: 500;
+    }
+
+    .steps-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .steps li {
+      display: flex;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      color: #b0b8d4;
+      line-height: 1.4;
+    }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(74, 222, 128, 0.15);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      color: var(--accent);
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .modal-close {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--accent);
+      color: #0d0f14;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .modal-close:hover {
+      opacity: 0.85;
+    }
+
+    /* Rest day */
+    .rest-block {
+      background: var(--card);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      border-radius: 16px;
+      padding: 2.5rem;
+      text-align: center;
+    }
+
+    .rest-block .rest-emoji {
+      font-size: 3.5rem;
+      display: block;
+      margin-bottom: 1rem;
+    }
+
+    .rest-block h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--rest);
+      margin-bottom: 0.4rem;
+    }
+
+    .rest-block p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Daily rules */
+    .daily-section {
+      margin-top: 2rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+    }
+
+    .daily-section h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .daily-rules {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .rule-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .rule-chip span {
+      font-size: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .main {
+        padding: 1.2rem;
+      }
+
+      header {
+        padding: 1rem 1.2rem;
+      }
+
+      .days-nav {
+        padding: 0.8rem 1.2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+
+      header {
+        padding: 16px;
+        gap: 12px;
+      }
+
+      .logo-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+      }
+
+      header h1 {
+        font-size: 1.2rem;
+      }
+
+      header p {
+        font-size: .75rem;
+      }
+
+      .days-nav {
+        padding: 12px;
+        gap: 8px;
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      .day-btn {
+        padding: 10px 16px;
+        font-size: .8rem;
+      }
+
+      .main {
+        padding: 16px;
+      }
+
+      .day-header h2 {
+        font-size: 1.5rem;
+      }
+
+      .exercise-card {
+        padding: 14px;
+        gap: 12px;
+      }
+
+      .exercise-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 1.2rem;
+      }
+
+      .exercise-name {
+        font-size: .9rem;
+      }
+
+      .exercise-sets {
+        font-size: .75rem;
+      }
+
+      .tap-hint {
+        display: none;
+      }
+
+      .modal {
+        width: 100%;
+        max-width: 100%;
+        border-radius: 16px;
+      }
+
+      .modal-media {
+        height: 220px;
+      }
+
+      .modal-body {
+        padding: 18px;
+      }
+
+      .modal-title {
+        font-size: 1.2rem;
+      }
+
+      .steps li {
+        font-size: .8rem;
+      }
+
+      .rule-chip {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+
+      header {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .logo-circle {
+        width: 55px;
+        height: 55px;
+        font-size: 1.2rem;
+      }
+
+      header h1 {
+        font-size: 1.15rem;
+      }
+
+      .day-header {
+        text-align: center;
+      }
+
+      .day-header h2 {
+        font-size: 1.3rem;
+      }
+
+      .exercise-card {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .exercise-info {
+        width: 100%;
+      }
+
+      .exercise-icon {
+        width: 55px;
+        height: 55px;
+        font-size: 1.5rem;
+      }
+
+      .modal-media {
+        height: 190px;
+      }
+
+      .modal-body {
+        padding: 16px;
+      }
+
+      .modal-title {
+        font-size: 1.05rem;
+      }
+
+      .modal-sets {
+        font-size: .8rem;
+      }
+
+      .modal-close {
+        padding: 14px;
+      }
+
+      .rest-block {
+        padding: 30px 20px;
+      }
+
+      .rest-block h3 {
+        font-size: 1.1rem;
+      }
+
+      .daily-rules {
+        flex-direction: column;
+      }
+
+      .rule-chip {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo-circle">U</div>
+    <div>
+      <h1>Workout Reja</h1>
+      <p>Mashqga bosing — qanday qilishni ko'ring</p>
+    </div>
+  </header>
+
+  <div class="days-nav" id="daysNav"></div>
+
+  <main class="main">
+    <div class="day-header">
+      <h2 id="dayTitle"></h2>
+      <div class="tag" id="dayTag"></div>
+    </div>
+    <div class="exercises-grid" id="exercisesGrid"></div>
+
+    <div class="daily-section">
+      <h3>Har kuni bajar</h3>
+      <div class="daily-rules">
+        <div class="rule-chip"><span>🔥</span> Qizish — 5–10 daqiqa</div>
+        <div class="rule-chip"><span>💧</span> Suv — 2 litr</div>
+        <div class="rule-chip"><span>😴</span> Uyqu — 8–9 soat</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-media" id="modalMedia"></div>
+      <div class="modal-body">
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-sets" id="modalSets"></div>
+        <div class="muscles-label">Ishlayotgan mushaklari</div>
+        <div class="muscles" id="modalMuscles"></div>
+        <div class="steps-label">Qanday bajarish</div>
+        <ul class="steps" id="modalSteps"></ul>
+        <button class="modal-close" onclick="closeModal()">✓ Tushundim</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const exercises = {
+      "Push-up": {
+        emoji: "💪",
+        muscles: ["Ko'krak", "Yelka", "Triseps"],
+        videoId: "IODxDxX7oi4",
+        steps: [
+          "Qo'llarni yelka kengligida qo'y, oyoqlarni to'g'irla",
+          "Tanangni to'g'ri tutib, tirsagingni 90° buk",
+          "Ko'kragingni yerga 2-3 sm qolguncha tushir",
+          "Kuchli itarib qaytib chiq",
+          "Bel egilmasin — doskadek tutib tur"
+        ]
+      },
+      "Dumbbell Press (4kg)": {
+        emoji: "🏋️",
+        muscles: ["Ko'krak", "Yelka", "Triseps"],
+        videoId: "VmB1G1K7v94",
+        steps: [
+          "Orqang bilan skameykaga yot, gantellarni ko'krak hizasida tut",
+          "Qo'llarni to'g'ri yuqoriga it",
+          "Sekin pastga tushir — nazorat bilan",
+          "Tirsak 45° burchakda bo'lsin",
+          "Nafas: pastga — olib, yuqoriga — chiqar"
+        ]
+      },
+      "Row (4kg)": {
+        emoji: "🚣",
+        muscles: ["Orqa", "Bitseps", "Yelka orqasi"],
+        videoId: "roCP6wCXPqo",
+        steps: [
+          "Bir qo'lingni skameykaga tayanch qil",
+          "Gantelni pastda tutib, tirsagingni yuqoriga tort",
+          "Yelka qanot suyagingni siqib qo'y",
+          "Sekin pastga qaytib tush",
+          "Har qo'lda alohida bajar"
+        ]
+      },
+      "Plank": {
+        emoji: "🧱",
+        muscles: ["Kor", "Orqa", "Yelka"],
+        videoId: "ASdvN_XEl_c",
+        steps: [
+          "Tirsak va oyoq uchida turib qol",
+          "Tanangni to'g'ri chiziqda saqla",
+          "Kor mushaklaringni tortib tut",
+          "Ko'zni yerga qara, bo'yin tekis bo'lsin",
+          "Belni ko'tarma yoki tushirma"
+        ]
+      },
+      "Squat": {
+        emoji: "🦵",
+        muscles: ["Son", "Dumba", "Boldir"],
+        videoId: "aclHkVaku9U",
+        steps: [
+          "Oyoqni yelka kengligida qo'y, burun oldinга qarаsin",
+          "Qo'llarni oldinga uzat yoki ko'kragingda tutib tur",
+          "Son yerga parallel bo'lguncha o'tir",
+          "Tizzang burun uchidan o'tmasin",
+          "Tovon yerdan ko'tarilmasin — kuchli tik tur"
+        ]
+      },
+      "Lunge": {
+        emoji: "🚶",
+        muscles: ["Son", "Dumba", "Boldir"],
+        videoId: "QOVaHwm-Q6U",
+        steps: [
+          "Tik tur, qo'llarni belingda tut",
+          "Bir oyoqni oldinga katta qadam qo'y",
+          "Orqa tizzang yerga 2 sm qolguncha tushir",
+          "Oldinga bosgan oyoqni kuchli it va qayt",
+          "Har oyoqda alohida hisoblaysan"
+        ]
+      },
+      "Calf Raise": {
+        emoji: "🦶",
+        muscles: ["Boldir (Gastrocnemius)", "Oyoq panjasi"],
+        videoId: "gwLzBJYoWlI",
+        steps: [
+          "Tik tur, qo'llarni devorga tayanch uchun qo'y",
+          "Tovonni baland ko'tar — oyoq uchida tur",
+          "Tepada 1 soniya ushlab tur",
+          "Sekin pastga tush",
+          "To'la ko'tarilish muhim — yarim bo'lmasin"
+        ]
+      },
+      "Shoulder Press": {
+        emoji: "🙌",
+        muscles: ["Yelka (deltoid)", "Triseps", "Trapeziya"],
+        videoId: "qEwKCR5JCog",
+        steps: [
+          "Gantellarni yelka hizasida tutib o'tir yoki tur",
+          "Qo'llarni to'g'ri tepaga it",
+          "Yuqorida gantellar bir-biriga yaqinlashsin",
+          "Sekin yelka hizasiga qayt",
+          "Bel bo'kirmasin — kor mushaklaringni tut"
+        ]
+      },
+      "Lateral Raise (2kg)": {
+        emoji: "✈️",
+        muscles: ["Yelka yon qismi (lateral deltoid)"],
+        videoId: "3VcKaXpzqRo",
+        steps: [
+          "Gantellarni tananing ikki yonida tutib tur",
+          "Qo'llarni yon tomonga yelka hizasiga ko'tar",
+          "Tirsak bir oz bukik bo'lsin — to'g'ri emas",
+          "Tepada 1 soniya ushla",
+          "Tezlikni sekin nazorat bilan tushir"
+        ]
+      },
+      "Biceps Curl": {
+        emoji: "💪",
+        muscles: ["Bitseps", "Bilak"],
+        videoId: "ykJmrZ5v0Oo",
+        steps: [
+          "Gantellarni qo'lda tut, kaft yuqoriga qarаsin",
+          "Tirsagingni tanangga yopishtirib tut",
+          "Gantelni yelkaga qarab ko'tar",
+          "Tepada mushaklarni siq",
+          "Sekin pastga tushir — nazorat bilan"
+        ]
+      },
+      "Triceps Extension": {
+        emoji: "🔱",
+        muscles: ["Triseps"],
+        videoId: "nRiJVZDpdL0",
+        steps: [
+          "Bir gantelni ikki qo'lda boshingning orqasida tut",
+          "Tirsak quloqqa yaqin bo'lsin",
+          "Gantelni tepaga to'g'irlash uchun it",
+          "Sekin orqaga qayt — tirsak qimirlamasin",
+          "Kor mushaklaringni tut — bel bukma"
+        ]
+      },
+      "Chair Dip": {
+        emoji: "🪑",
+        muscles: ["Triseps", "Ko'krak pastki", "Yelka oldi"],
+        videoId: "0326dy_-CzM",
+        steps: [
+          "Stul yoki skameyka chetiga qo'llarni qo'y",
+          "Dumba stuldan narida bo'lsin",
+          "Tirsagingni 90° bukib tanangni pastga tushir",
+          "Kuchli it va yuqoriga qayt",
+          "Tizzalarni to'g'ri yoki bukik saqlash mumkin"
+        ]
+      },
+      "Full Body": {
+        emoji: "🏃",
+        muscles: ["Barcha asosiy mushaklar"],
+        videoId: "ml6cT4AZdqI",
+        steps: [
+          "Push-up × 10 ta",
+          "Squat × 15 ta",
+          "Lunge × 10/oyoq",
+          "Plank × 30 soniya",
+          "Har joyni to'la bajar — bu yakunlovchi mashq"
+        ]
+      }
+    };
+
+    const days = [
+      {
+        name: "Dushanba",
+        type: "Ko'krak & Orqa",
+        exercises: [
+          { name: "Push-up", sets: "3 × 8–12 ta" },
+          { name: "Dumbbell Press (4kg)", sets: "3 × 10 ta" },
+          { name: "Row (4kg)", sets: "3 × 10/qo'l" },
+          { name: "Plank", sets: "3 × 30–45 soniya" }
+        ]
+      },
+      {
+        name: "Seshanba",
+        type: "Oyoq kuni",
+        exercises: [
+          { name: "Squat", sets: "4 × 15 ta" },
+          { name: "Lunge", sets: "3 × 10/oyoq" },
+          { name: "Calf Raise", sets: "3 × 20 ta" }
+        ]
+      },
+      {
+        name: "Chorshanba",
+        type: "Dam olish",
+        rest: true,
+        restNote: "Stretching va yengil yurish"
+      },
+      {
+        name: "Payshanba",
+        type: "Yelka & Qo'l",
+        exercises: [
+          { name: "Shoulder Press", sets: "3 × 10 ta" },
+          { name: "Lateral Raise (2kg)", sets: "3 × 12 ta" },
+          { name: "Biceps Curl", sets: "3 × 12 ta" },
+          { name: "Triceps Extension", sets: "3 × 12 ta" }
+        ]
+      },
+      {
+        name: "Juma",
+        type: "Ko'krak & Triseps",
+        exercises: [
+          { name: "Push-up", sets: "4 × 10 ta" },
+          { name: "Chair Dip", sets: "3 × 10 ta" },
+          { name: "Plank", sets: "3 × 45 soniya" }
+        ]
+      },
+      {
+        name: "Shanba",
+        type: "Full Body",
+        exercises: [
+          { name: "Full Body", sets: "2 set — hamma mashq" }
+        ]
+      },
+      {
+        name: "Yakshanba",
+        type: "Dam olish",
+        rest: true,
+        restNote: "To'liq dam — tana tiklanadi"
+      }
+    ];
+
+    let activeDay = 0;
+
+    function renderNav() {
+      const nav = document.getElementById('daysNav');
+      nav.innerHTML = days.map((d, i) => `
+    <button class="day-btn ${d.rest ? 'rest-day' : ''} ${i === activeDay ? 'active' : ''}"
+      onclick="setDay(${i})">${d.name}</button>
+  `).join('');
+    }
+
+    function getEmoji(name) {
+      return exercises[name]?.emoji || '🏋️';
+    }
+
+    function renderDay() {
+      const day = days[activeDay];
+      document.getElementById('dayTitle').textContent = day.name;
+      const tag = document.getElementById('dayTag');
+      tag.textContent = day.type;
+      tag.className = 'tag' + (day.rest ? ' rest' : '');
+
+      const grid = document.getElementById('exercisesGrid');
+
+      if (day.rest) {
+        grid.innerHTML = `
+      <div class="rest-block">
+        <span class="rest-emoji">😴</span>
+        <h3>Dam olish kuni</h3>
+        <p>${day.restNote}</p>
+      </div>`;
+        return;
+      }
+
+      grid.innerHTML = day.exercises.map(ex => `
+    <div class="exercise-card" onclick="openModal('${ex.name}', '${ex.sets}')">
+      <div class="exercise-icon">${getEmoji(ex.name)}</div>
+      <div class="exercise-info">
+        <div class="exercise-name">${ex.name}</div>
+        <div class="exercise-sets">${ex.sets}</div>
+      </div>
+      <div class="tap-hint">▶ Ko'rish</div>
+    </div>
+  `).join('');
+    }
+
+    function setDay(i) {
+      activeDay = i;
+      renderNav();
+      renderDay();
+    }
+
+    function openModal(name, sets) {
+      const ex = exercises[name];
+      if (!ex) return;
+
+      document.getElementById('modalTitle').textContent = name;
+      document.getElementById('modalSets').textContent = '📊 ' + sets;
+
+      document.getElementById('modalMuscles').innerHTML =
+        ex.muscles.map(m => `<span class="muscle-tag">${m}</span>`).join('');
+
+      document.getElementById('modalSteps').innerHTML =
+        ex.steps.map((s, i) => `
+      <li><span class="step-num">${i + 1}</span><span>${s}</span></li>
+    `).join('');
+
+      const media = document.getElementById('modalMedia');
+      if (ex.videoId) {
+        media.innerHTML = `<iframe
+      src="https://www.youtube.com/embed/${ex.videoId}?autoplay=1&mute=1&controls=1&rel=0"
+      allow="autoplay; encrypted-media"
+      allowfullscreen></iframe>`;
+      } else {
+        media.innerHTML = `<div class="media-placeholder">
+      <span class="big-emoji">${ex.emoji}</span>
+      <p>${name}</p>
+    </div>`;
+      }
+
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function closeModal(event) {
+      if (event && event.target !== document.getElementById('modalOverlay')) return;
+      document.getElementById('modalOverlay').classList.remove('open');
+      document.getElementById('modalMedia').innerHTML = '';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    renderNav();
+    renderDay();
+  </script>
+</body>
+
+</html>
